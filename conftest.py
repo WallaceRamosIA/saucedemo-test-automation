@@ -1,4 +1,7 @@
+import os
 from pathlib import Path
+
+import pytest
 
 import pytest
 import pytest_html
@@ -53,7 +56,15 @@ def criar_chrome(headless):
 
 def criar_edge(headless):
     """Cria o Edge."""
-    return webdriver.Edge(options=configurar_chromium(EdgeOptions(), headless))
+    opcoes = configurar_chromium(EdgeOptions(), headless)
+
+    # No CI (runner Linux descartável), o Edge fecha ao iniciar sem estas opções.
+    # Não usar no computador local: --no-sandbox desliga uma proteção de segurança.
+    if os.environ.get("CI"):
+        opcoes.add_argument("--no-sandbox")
+        opcoes.add_argument("--disable-dev-shm-usage")
+
+    return webdriver.Edge(options=opcoes)
 
 
 def criar_firefox(headless):
@@ -115,4 +126,3 @@ def pytest_runtest_makereport(item, call):
         # Os colchetes do nome do teste parametrizado não são bons em nome de arquivo.
         nome_arquivo = item.name.replace("[", "_").replace("]", "")
         driver.save_screenshot(str(pasta / f"{nome_arquivo}.png"))
-        
