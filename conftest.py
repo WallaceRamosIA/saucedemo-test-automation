@@ -3,26 +3,32 @@ from pathlib import Path
 import pytest
 import pytest_html
 from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.options import Options as ChromeOptions
+from selenium.webdriver.edge.options import Options as EdgeOptions
+from selenium.webdriver.firefox.options import Options as FirefoxOptions
 
 
 def pytest_addoption(parser):
-    """Registra a opção --headless na linha de comando do Pytest."""
+    """Registra as opções --headless e --browser na linha de comando do Pytest."""
     parser.addoption(
         "--headless",
         action="store_true",
         default=False,
-        help="Executa o Chrome sem abrir a janela",
+        help="Executa o navegador sem abrir a janela",
+    )
+    parser.addoption(
+        "--browser",
+        action="store",
+        default="chrome",
+        choices=["chrome", "edge", "firefox"],
+        help="Navegador usado nos testes (padrão: chrome)",
     )
 
 
-@pytest.fixture
-def driver(request):
-    """Abre o Chrome para cada teste e o fecha no final, mesmo se o teste falhar."""
-    opcoes = Options()
-
-    # Desliga o gerenciador de senhas e o aviso de senha vazada do Chrome,
-    # que abre um popup e bloqueia a página após o login.
+def configurar_chromium(opcoes, headless):
+    """Aplica as configurações comuns ao Chrome e ao Edge (ambos usam Chromium)."""
+    # Desliga o gerenciador de senhas e o aviso de senha vazada, que abre
+    # um popup e bloqueia a página após o login.
     opcoes.add_experimental_option(
         "prefs",
         {
@@ -32,14 +38,53 @@ def driver(request):
         },
     )
 
-    if request.config.getoption("--headless"):
+    if headless:
         opcoes.add_argument("--headless=new")
-        # Sem janela, o Chrome usaria uma tela minúscula e esconderia elementos.
+        # Sem janela, o navegador usaria uma tela minúscula e esconderia elementos.
         opcoes.add_argument("--window-size=1920,1080")
 
-    d = webdriver.Chrome(options=opcoes)
+    return opcoes
 
-    if not request.config.getoption("--headless"):
+
+def criar_chrome(headless):
+    """Cria o Chrome."""
+    return webdriver.Chrome(options=configurar_chromium(ChromeOptions(), headless))
+
+
+def criar_edge(headless):
+    """Cria o Edge."""
+    return webdriver.Edge(options=configurar_chromium(EdgeOptions(), headless))
+
+
+def criar_firefox(headless):
+    """Cria o Firefox."""
+    opcoes = FirefoxOptions()
+
+    if headless:
+        opcoes.add_argument("-headless")
+        # Mesmo motivo do Chromium: sem janela, o tamanho padrão é pequeno.
+        opcoes.add_argument("--width=1920")
+        opcoes.add_argument("--height=1080")
+
+    return webdriver.Firefox(options=opcoes)
+
+
+CRIADORES = {
+    "chrome": criar_chrome,
+    "edge": criar_edge,
+    "firefox": criar_firefox,
+}
+
+
+@pytest.fixture
+def driver(request):
+    """Abre o navegador escolhido para cada teste e o fecha no final."""
+    headless = request.config.getoption("--headless")
+    navegador = request.config.getoption("--browser")
+
+    d = CRIADORES[navegador](headless)
+
+    if not headless:
         d.maximize_window()
 
     yield d
@@ -70,3 +115,4 @@ def pytest_runtest_makereport(item, call):
         # Os colchetes do nome do teste parametrizado não são bons em nome de arquivo.
         nome_arquivo = item.name.replace("[", "_").replace("]", "")
         driver.save_screenshot(str(pasta / f"{nome_arquivo}.png"))
+        

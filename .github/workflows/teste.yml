@@ -10,6 +10,11 @@ jobs:
   testes:
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chrome, edge, firefox]
+
     steps:
       - name: Baixar o código
         uses: actions/checkout@v6
@@ -23,12 +28,12 @@ jobs:
       - name: Instalar dependências
         run: pip install -r requirements.txt
 
-      - name: Rodar os testes (headless)
-        run: pytest -v --headless --html=reports/relatorio.html --self-contained-html
+      - name: Rodar os testes (${{ matrix.navegador }}, headless)
+        run: pytest -v --headless --browser ${{ matrix.navegador }} --html=reports/relatorio.html --self-contained-html
 
       - name: Guardar relatório e screenshots
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: relatorios
+          name: relatorios-${{ matrix.navegador }}
           path: reports/

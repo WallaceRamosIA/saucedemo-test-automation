@@ -13,6 +13,7 @@ Projeto de automação de testes web com **Python, Selenium e Pytest**, usando o
 - Page Object Model (POM)
 - Execução headless, relatório HTML e screenshot automático em falhas
 - Execução automática no GitHub Actions (CI)
+- Execução em múltiplos navegadores (Chrome, Edge e Firefox)
 
 ## Estrutura
 
@@ -36,6 +37,9 @@ pip install -r requirements.txt
 pytest -v                      # com janela do navegador
 pytest -v --headless           # sem janela
 pytest -v --html=reports/relatorio.html --self-contained-html
+pytest -v --browser edge       # roda no Edge
+pytest -v --browser firefox    # roda no Firefox (padrão: chrome)
+pytest -v --headless --browser firefox
 ```
 
 ## Integração contínua
