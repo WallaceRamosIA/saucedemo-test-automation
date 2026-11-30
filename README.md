@@ -1,4 +1,4 @@
-# Selenium Estudo
+# Saucedemo test automation
 
 [![Testes automatizados](https://github.com/WallaceRamosIA/selenium-estudo/actions/workflows/teste.yml/badge.svg)](https://github.com/WallaceRamosIA/selenium-estudo/actions/workflows/teste.yml)
 
