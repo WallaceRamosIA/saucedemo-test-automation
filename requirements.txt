@@ -1,4 +1,5 @@
 selenium==4.54.0
 pytest==9.2.0
 pytest-html==4.2.0
+pytest-xdist==3.8.0
 requests==2.34.0
