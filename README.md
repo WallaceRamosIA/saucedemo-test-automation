@@ -22,7 +22,7 @@ Projeto de automação de testes web com **Python, Selenium e Pytest**, usando o
 pages/              # Page Objects (login, produtos, carrinho, checkout)
 tests/              # Testes de tela (Selenium)
 tests/api/          # Testes de API (requests), sem navegador
-estudos/            # Scripts de estudo (exemplos iniciais de Selenium)
+estudos/            # Primeiros exercícios com Selenium (anteriores ao Page Object Model)
 .github/workflows/  # Pipeline de CI (GitHub Actions)
 conftest.py         # Fixture do driver, opções --headless e --browser, screenshot em falhas
 pytest.ini          # Configuração do Pytest
